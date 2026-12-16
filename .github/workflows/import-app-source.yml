@@ -1,0 +1,25 @@
+name: import-app-source
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/import-app-source.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack archive and commit
+        run: |
+          curl -L --fail -o /tmp/src.zip https://aka.doubaocdn.com/s/OQd0cutTqz
+          rm -rf /tmp/src && mkdir -p /tmp/src
+          unzip -q /tmp/src.zip -d /tmp/src
+          cp -a /tmp/src/app-open-source/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --stat | tail -5
+          git commit -m "Import M5Burner App source v6.69 (sanitized, bilingual README)" || true
+          git push
