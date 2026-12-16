@@ -2,11 +2,8 @@
 
 中文 · English — 本文件先中文后英文。Both languages are in this file: Chinese first, then English.
 
-> 说明：本仓库中的服务器地址已被替换为占位符 `your-server.example.com`，签名指纹与派生密钥也已省略，可自行替换为自己的服务器与签名配置。
-> Note: server addresses in this repository have been replaced with the placeholder `your-server.example.com`, and the signing fingerprint / derived key are omitted. Replace them with your own server and signing setup.
->
-> 本项目是基于 M5Stack M5Burner App（© M5Stack）的二次修改版本，仅供学习与研究；原 App 及其素材、接口的版权归 M5Stack 及各自权利人所有，请勿用于商业再分发。
-> This project is a modified version of the M5Stack M5Burner App (© M5Stack), for study and research only. The original App, its assets and APIs remain the property of M5Stack and their respective owners; do not redistribute commercially.
+> 说明：本仓库中的服务器地址已被替换为占位符 `your-server.example.com`，签名指纹也可换成你自己的签名；配置方式见下文「服务器地址配置」。
+> Note: server addresses in this repository have been replaced with the placeholder `your-server.example.com`; the signing setup can be switched to your own as well (see "Server configuration" below).
 
 ---
 
