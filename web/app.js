@@ -1676,15 +1676,6 @@
     });
   }
 
-  var LAUNCHER_WIKI = 'https://your-server.example.com/m5/launcher-cn';
-  var LAUNCHER_ID = '2121272116017840130';
-  var MW_FW = {
-    url: 'https://your-server.example.com/m5admin/m5/files/Launcher-cn-cardputer-adv-v13.bin?from=app',
-    name: 'Launcher-cn-cardputer-adv-v13.bin',
-    title: 'M5Launcher 汉化版',
-    version: '3.0.0-cn'
-  };
-  var mwBusy = false;
 
   /* ---------------- 局域网联动（原生桥） ---------------- */
   var lanState = {
@@ -2001,15 +1992,11 @@
         '<div class="lnch-hero">' +
           '<div class="lnch-title">M5Launcher 汉化版<span class="lnch-ver">v3.0.0-cn</span></div>' +
           '<div class="lnch-sub">Cardputer ADV 全中文版：主菜单、设置、分区、网页管理都是中文，默认白底黑字。'
-          + '点下面直接下载并烧进设备，之后把 .bin 放 SD 卡就能挑着启动。</div>' +
-          '<div class="lnch-btns">' +
-            '<button type="button" class="lnch-primary" data-act="mw-burn">下载并烧录</button>' +
-            '<button type="button" class="lnch-ghost" data-act="open-url" data-url="' + LAUNCHER_WIKI + '">Wiki ›</button>' +
-          '</div>' +
+          + '固件请自行从 M5Launcher 官方仓库获取 Cardputer ADV 对应的 .bin。</div>' +
         '</div>' +
         '<div class="lnch-cap">三步上手</div>' +
         '<div class="lnch-card">' +
-          step('1', '烧进 Launcher', '点「下载并烧录」，固件从本站直下，USB 授权后自动写入') +
+          step('1', '准备固件并烧录', '自行获取 Cardputer ADV 的 M5Launcher .bin，用「本地固件」烧进设备') +
           step('2', '固件放进 SD 卡', '.bin 拷到卡根目录，一个文件一个系统') +
           step('3', '开机 3 秒内按回车', '上下键选，回车；第一项是安装') +
         '</div>' +
@@ -4947,28 +4934,6 @@
         var clamped = desc.classList.toggle('clamp');
         el.textContent = clamped ? '展开全文' : '收起';
       }
-      return;
-    }
-    if (act === 'mw-burn') {
-      if (mwBusy) return;
-      mwBusy = true;
-      Native.toast('正在下载汉化固件（1.5MB）…');
-      lanCall('downloadUrl', { url: MW_FW.url, name: MW_FW.name }).then(function (r) {
-        mwBusy = false;
-        if (!r || !r.path) { Native.toast('下载失败'); return; }
-        registerLocal(r.name, {
-          name: MW_FW.title, version: MW_FW.version,
-          firmwareId: 'cnlauncher01', source: 'site'
-        });
-        lanReport('download', MW_FW.title + ' ' + MW_FW.version);
-        navigate({
-          name: 'flash', mode: 'file', firmwareName: r.name,
-          file: { path: r.path, name: r.name, size: r.size }, autoStart: true
-        });
-      }).catch(function (e) {
-        mwBusy = false;
-        Native.toast('下载失败：' + (e.message || '网络异常'));
-      });
       return;
     }
     if (act === 'ufw-open') {
