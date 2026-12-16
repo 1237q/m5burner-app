@@ -11,19 +11,47 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack archive and commit
+      - name: Patch app.js and commit
         run: |
-          for i in 1 2 3 4 5; do
-            curl -L --fail --retry 5 --retry-all-errors --retry-delay 2 -A "Mozilla/5.0" -o /tmp/src.zip https://aka.doubaocdn.com/s/1aOufy7via && break
-            echo "download attempt $i failed"; sleep 5
-          done
-          ls -la /tmp/src.zip
-          rm -rf /tmp/src && mkdir -p /tmp/src
-          unzip -q /tmp/src.zip -d /tmp/src
-          cp -a /tmp/src/app-open-source/. .
+          python3 - <<'PY'
+          import re
+          p = 'web/app.js'
+          s = open(p, encoding='utf-8').read()
+          old_block = """  var LAUNCHER_WIKI = 'https://your-server.example.com/m5/launcher-cn';
+            var LAUNCHER_ID = '2121272116017840130';
+            var MW_FW = {
+              url: 'https://your-server.example.com/m5admin/m5/files/Launcher-cn-cardputer-adv-v13.bin?from=app',
+              name: 'Launcher-cn-cardputer-adv-v13.bin',
+              title: 'M5Launcher 汉化版',
+              version: '3.0.0-cn'
+            };
+            var mwBusy = false;
+          """
+          if old_block in s:
+              s = s.replace(old_block, '')
+              m = re.search(r"    if \(act === 'mw-burn'\) \{.*?\n    \}\n", s, re.S)
+              if m:
+                  s = s[:m.start()] + s[m.end():]
+              old_btns = """          '<div class="lnch-sub">Cardputer ADV 全中文版：主菜单、设置、分区、网页管理都是中文，默认白底黑字。'
+                    + '点下面直接下载并烧进设备，之后把 .bin 放 SD 卡就能挑着启动。</div>' +
+                    '<div class="lnch-btns">' +
+                      '<button type="button" class="lnch-primary" data-act="mw-burn">下载并烧录</button>' +
+                      '<button type="button" class="lnch-ghost" data-act="open-url" data-url="' + LAUNCHER_WIKI + '">Wiki ›</button>' +
+                    '</div>' +"""
+              new_btns = """          '<div class="lnch-sub">Cardputer ADV 全中文版：主菜单、设置、分区、网页管理都是中文，默认白底黑字。'
+                    + '固件请自行从 M5Launcher 官方仓库获取 Cardputer ADV 对应的 .bin。</div>' +"""
+              if old_btns in s:
+                  s = s.replace(old_btns, new_btns)
+              old_step = "step('1', '烧进 Launcher', '点「下载并烧录」，固件从本站直下，USB 授权后自动写入')"
+              s = s.replace(old_step, "step('1', '准备固件并烧录', '自行获取 Cardputer ADV 的 M5Launcher .bin，用「本地固件」烧进设备')")
+              open(p, 'w', encoding='utf-8').write(s)
+              print('patched')
+          else:
+              print('already patched or pattern missing')
+          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --cached --stat | tail -5
+          git diff --cached --stat | tail -3
           git commit -m "Remove built-in firmware download (users supply their own firmware)" || true
           git push
